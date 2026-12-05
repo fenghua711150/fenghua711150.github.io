@@ -73,6 +73,12 @@
 
         <div class="hud__group hud__group--right">
           <span class="hud__mult" id="mult">×1</span>
+          <button class="hud__btn" id="boardBtn" type="button" aria-label="排行榜" aria-haspopup="dialog">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 4h8v5a4 4 0 0 1-8 0V4Z" />
+              <path d="M8 5H5v2a3 3 0 0 0 3 3M16 5h3v2a3 3 0 0 1-3 3M12 13v4M9 21h6M10 17h4" />
+            </svg>
+          </button>
           <button class="hud__btn" id="helpBtn" type="button" aria-label="玩法说明" aria-haspopup="dialog">
             <span class="hud__q" aria-hidden="true">?</span>
           </button>
@@ -124,7 +130,19 @@
         <p class="touch-hint">触屏：左右挡板 · 长按「发射」从挡板间射出</p>
         <p class="best">HIGH SCORE <b id="best">000000</b></p>
 
-        <button class="text-link" id="helpLink" type="button">玩法说明 / HOW TO PLAY</button>
+        <button class="player-chip" id="playerBtn" type="button" aria-label="设置游玩名">
+          <span class="player-chip__avatar" id="playerAvatar">P</span>
+          <span class="player-chip__info">
+            <small>PLAYER</small>
+            <b id="playerName">PLAYER-0000</b>
+          </span>
+          <span class="player-chip__edit">SET</span>
+        </button>
+
+        <div class="link-row">
+          <button class="text-link" id="helpLink" type="button">玩法说明</button>
+          <button class="text-link" id="boardLink" type="button">排行榜</button>
+        </div>
       </div>
 
       <!-- 结束界面 -->
@@ -137,6 +155,7 @@
           <span class="cta__main">RETRY</span>
           <span class="cta__sub">再来一局</span>
         </button>
+        <button class="text-link" id="boardOverBtn" type="button">查看排行榜 / LEADERBOARD</button>
       </div>
 
       <!-- 暂停界面 -->
@@ -212,6 +231,66 @@
         </div>
       </div>
 
+      <!-- 排行榜（可关闭） -->
+      <div class="sheet board" id="boardSheet" role="dialog" aria-modal="true" aria-labelledby="boardTitle" hidden>
+        <div class="sheet__panel sheet__panel--board">
+          <header class="sheet__head">
+            <div>
+              <p class="kicker">HALL OF FAME <span>//</span> 排行榜</p>
+              <h2 class="sheet__title" id="boardTitle">霓虹排行榜</h2>
+            </div>
+            <button class="sheet__close" id="boardClose" type="button" aria-label="关闭排行榜">×</button>
+          </header>
+
+          <div class="board__tabs" role="tablist" aria-label="排行榜范围">
+            <button class="board__tab is-active" id="tabGlobal" type="button" role="tab" aria-selected="true">全局</button>
+            <button class="board__tab" id="tabLocal" type="button" role="tab" aria-selected="false">本机</button>
+          </div>
+
+          <p class="board__status" id="boardStatus">正在连接云端排行榜…</p>
+          <ol class="board__list" id="boardList"></ol>
+
+          <div class="board__editor">
+            <label for="boardName">昵称</label>
+            <input id="boardName" type="text" maxlength="16" autocomplete="nickname" aria-label="你的昵称" />
+            <button class="board__refresh" id="playerEditBtn" type="button">档案</button>
+            <button class="board__refresh" id="boardRefresh" type="button">刷新</button>
+          </div>
+
+          <p class="board__note">联网时写入云端；离线时只存本机，恢复网络后自动同步。</p>
+        </div>
+      </div>
+
+      <!-- 玩家档案（可关闭） -->
+      <div class="sheet player" id="playerSheet" role="dialog" aria-modal="true" aria-labelledby="playerTitle" hidden>
+        <div class="sheet__panel sheet__panel--player">
+          <header class="sheet__head">
+            <div>
+              <p class="kicker">PLAYER PROFILE <span>//</span> 玩家档案</p>
+              <h2 class="sheet__title" id="playerTitle">设置游玩名</h2>
+            </div>
+            <button class="sheet__close" id="playerClose" type="button" aria-label="关闭玩家档案">×</button>
+          </header>
+
+          <div class="player__body">
+            <div class="player__avatar" id="playerBigAvatar">P</div>
+            <label class="player__label" for="playerInput">游玩名</label>
+            <input class="player__input" id="playerInput" type="text" maxlength="16" autocomplete="nickname" placeholder="1–16 个字符" aria-label="游玩名" />
+            <p class="player__error" id="playerError" role="alert"></p>
+
+            <div class="player__row">
+              <button class="board__refresh" id="playerRandom" type="button">随机生成</button>
+              <button class="cta cta--compact" id="playerSave" type="button">
+                <span class="cta__main">SAVE</span>
+                <span class="cta__sub">保存名字</span>
+              </button>
+            </div>
+
+            <p class="player__note">这个名字会显示在本机与云端排行榜上。每局结束时自动以此名提交；改名只影响之后的成绩，已经上榜的记录保留原名。</p>
+          </div>
+        </div>
+      </div>
+
 
     <!-- 手机操作 -->
     <div class="pad" aria-label="触屏操作">
@@ -227,7 +306,7 @@
     </div>
 
     <footer class="foot">
-      <span class="foot__brand">FENGHUA <em>//</em> ARCADE</span>
+      <span class="foot__brand">FENGHUA <em>//</em> ARCADE <span class="foot__net" id="netStatus">ONLINE</span></span>
       <span class="foot__hint">Z / ← 左挡板 · / / → 右挡板 · 空格 发射 · P 暂停</span>
       <a class="foot__link" href="https://github.com/fenghua711150/fenghua711150.github.io" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>
     </footer>
@@ -238,5 +317,7 @@
   </noscript>
 
   <script src="assets/js/game.js" defer></script>
+  <script src="assets/js/leaderboard-config.js" defer></script>
+  <script src="assets/js/leaderboard.js" defer></script>
 </body>
 </html>

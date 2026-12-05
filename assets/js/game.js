@@ -296,6 +296,9 @@
     finalScoreEl.textContent = String(score);
     finalBestEl.textContent = String(best);
     bestEl.textContent = String(best).padStart(6, "0");
+    if (window.Leaderboard && window.Leaderboard.record) {
+      window.Leaderboard.record(score);
+    }
     showOverlay(overScreen, true);
     Sound.over();
   }
@@ -1350,6 +1353,7 @@
   $("resumeBtn").addEventListener("click", () => togglePause(false));
 
   window.addEventListener("keydown", (e) => {
+    if (window.Leaderboard && window.Leaderboard.isOpen && window.Leaderboard.isOpen()) return;
     const k = e.code;
     if (!helpSheet.hidden) {
       if (k === "Escape") {
@@ -1377,6 +1381,7 @@
   }, { passive: false });
 
   window.addEventListener("keyup", (e) => {
+    if (window.Leaderboard && window.Leaderboard.isOpen && window.Leaderboard.isOpen()) return;
     if (!helpSheet.hidden) return;
     const k = e.code;
     if (k === "Space") {
@@ -1439,6 +1444,20 @@
       return true;
     },
     flip(index, on) { setFlip(index, !!on); },
+    pauseForModal() {
+      if (state !== "playing") return false;
+      state = "paused";
+      charging = false;
+      flippers.forEach((f) => { f.on = false; });
+      showOverlay(pauseScreen, false);
+      return true;
+    },
+    resumeFromModal(resume) {
+      if (!resume || state !== "paused") return;
+      state = "playing";
+      last = performance.now();
+      acc = 0;
+    },
     drain() {
       if (state !== "playing") return false;
       ball.waiting = false;
@@ -1462,6 +1481,34 @@
       };
     },
   };
+
+  /* ---------------- 离线缓存 ---------------- */
+  const netEl = $("netStatus");
+  let swReady = false;
+
+  function updateNetStatus() {
+    if (!netEl) return;
+    const online = navigator.onLine;
+    netEl.textContent = online ? (swReady ? "OFFLINE READY" : "ONLINE") : "OFFLINE";
+    netEl.classList.toggle("is-offline", !online);
+  }
+
+  window.addEventListener("online", updateNetStatus);
+  window.addEventListener("offline", updateNetStatus);
+  updateNetStatus();
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker
+        .register("./sw.js")
+        .then(() => navigator.serviceWorker.ready)
+        .then(() => {
+          swReady = true;
+          updateNetStatus();
+        })
+        .catch(() => { /* file:// 或不支持时静默降级 */ });
+    });
+  }
 
   /* ---------------- 启动 ---------------- */
   bestEl.textContent = String(best).padStart(6, "0");
